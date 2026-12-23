@@ -65,8 +65,8 @@ class RabbitMQWorkQueuePlugin(Plugin):
         """Display bounded queue settings while never revealing the broker URL."""
         config = self.queue.config
         return ControlResult(
-            "RabbitMQ worker queue settings are configured.",
-            (
+            summary="RabbitMQ worker queue settings are configured.",
+            details=(
                 f"queue: {config.queue}",
                 f"dead_letter_exchange: {config.dead_letter_exchange}",
                 f"prefetch_count: {config.prefetch_count}",
