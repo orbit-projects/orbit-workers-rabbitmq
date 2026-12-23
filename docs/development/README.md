@@ -9,6 +9,7 @@ pytest
 ruff check src tests
 ruff format --check src tests
 mypy
+pip-audit --skip-editable --progress-spinner off
 python -m build
 ```
 
