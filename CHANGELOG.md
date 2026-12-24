@@ -4,6 +4,11 @@ All notable changes to Orbit Workers RabbitMQ are recorded here.
 
 ## [Unreleased]
 
+### Added
+
+- Install the built wheel and source distribution into isolated targets and import the installed
+  package in CI.
+
 ### Fixed
 
 - Construct queue review results with Core's keyword-only `ControlResult` fields.
