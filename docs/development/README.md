@@ -24,9 +24,11 @@ deterministic adapter coverage, not a live RabbitMQ delivery or recovery check.
 ## Release readiness
 
 Before publishing, align the alpha version in `pyproject.toml`, `CHANGELOG.md`, and release notes.
-Build and inspect the wheel and source distribution, including the queue adapter, optional Core
-plugin, dependency metadata, license, and typing marker. Verify clean installation on CPython
-3.11–3.14 and ensure standalone queue use does not require the optional Core integration.
+CI installs the wheel and source distribution into separate temporary targets without resolving
+dependencies and verifies imports from each target. Also inspect the archives, including the queue
+adapter, optional Core plugin, dependency metadata, license, and typing marker. Verify clean
+installation on CPython 3.11–3.14 and ensure standalone queue use does not require the optional Core
+integration.
 
 Review broker behavior against the README and operations guide. Confirm durable quorum work and
 dead-letter queues, persistent mandatory publication, publisher confirmations, bounded prefetch,

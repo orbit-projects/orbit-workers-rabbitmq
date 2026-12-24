@@ -48,3 +48,10 @@ jobs:
       - run: mypy
       - run: python -m pip_audit --skip-editable --progress-spinner off
       - run: python -m build
+      - run: python -m pip install --no-deps --target "$RUNNER_TEMP/orbit-workers-rabbitmq-wheel" dist/*.whl
+      - run: python -m pip install --no-deps --target "$RUNNER_TEMP/orbit-workers-rabbitmq-sdist" dist/*.tar.gz
+      - name: Import built archives outside the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          PYTHONPATH="$RUNNER_TEMP/orbit-workers-rabbitmq-wheel" python -c 'import os; from pathlib import Path; import orbit_workers_rabbitmq; assert Path(orbit_workers_rabbitmq.__file__).resolve().is_relative_to(Path(os.environ["PYTHONPATH"]).resolve())'
+          PYTHONPATH="$RUNNER_TEMP/orbit-workers-rabbitmq-sdist" python -c 'import os; from pathlib import Path; import orbit_workers_rabbitmq; assert Path(orbit_workers_rabbitmq.__file__).resolve().is_relative_to(Path(os.environ["PYTHONPATH"]).resolve())'
