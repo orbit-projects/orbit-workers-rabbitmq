@@ -4,11 +4,13 @@
 durable RabbitMQ queue. Install it separately from the provider-neutral worker runner:
 
 ```bash
-python -m pip install orbit-workers orbit-workers-rabbitmq
+# Run from the Orbit workspace root after checking out these sibling repositories.
+python -m pip install -e ./orbit-workers -e ./orbit-workers-rabbitmq
 ```
 
 For a Core-hosted application, install the optional lifecycle integration with
-`python -m pip install 'orbit-workers-rabbitmq[core]'` and import
+`python -m pip install -e ./orbit-core -e ./orbit-workers -e './orbit-workers-rabbitmq[core]'`
+from the workspace root and import
 `RabbitMQWorkQueuePlugin` from `orbit_workers_rabbitmq.plugin`. Standalone workers do not need Core.
 
 It declares quorum work and dead-letter queues, publishes persistent messages with mandatory
