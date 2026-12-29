@@ -12,6 +12,10 @@ returns successfully. Rejects route to a durable dead-letter queue. This is at-l
 not exactly-once processing. Configure initial quorum group size to match the available RabbitMQ
 cluster; three members is the practical minimum for tolerating one node failure.
 
+Retry delay waits in the consumer process before publishing the next attempt. The worker slot stays
+occupied and RabbitMQ retains the original unacknowledged delivery until republish is confirmed and
+the original is acknowledged.
+
 The adapter bounds locally buffered deliveries with the same configured count used for broker
 prefetch. Its Core plugin connects during activation and closes the adapter during deactivation.
 Connection shutdown is retained across caller cancellation so application lifecycle code can retry

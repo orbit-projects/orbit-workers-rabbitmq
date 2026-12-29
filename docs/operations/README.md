@@ -13,7 +13,10 @@ Publication returns only after publisher confirmation and mandatory routing succ
 connection loss can make the outcome ambiguous; return a retryable webhook response and tolerate
 duplicate provider deliveries. The consumer uses manual acknowledgments. Handler success precedes
 ack; retry republishes a persistent message with an incremented attempt before acking the prior
-delivery. Terminal rejects route to the dead-letter queue. Delivery is at least once.
+delivery. The adapter waits for the requested retry delay before republishing, keeping the worker
+slot occupied and the original delivery unacknowledged. Set the broker consumer acknowledgment
+timeout above the longest retry delay, with room for publishing and acknowledgment. Terminal rejects
+route to the dead-letter queue. Delivery is at least once.
 
 Register `RabbitMQWorkQueuePlugin` when Orbit Core owns the adapter lifecycle. Startup connects and
 declares the topology before the application reports ready; shutdown marks the adapter unavailable
