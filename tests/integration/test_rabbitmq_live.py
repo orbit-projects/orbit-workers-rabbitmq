@@ -34,9 +34,13 @@ async def test_real_queue_publishes_receives_retries_and_acknowledges() -> None:
         prefetch_count=2,
     )
     adapter = RabbitMQWorkQueue(config)
+    observer: aio_pika.RobustConnection | None = None
 
     try:
         await adapter.startup()
+        observer = await aio_pika.connect_robust(broker_url, timeout=10)
+        observer_channel = await observer.channel()
+        dead_queue = await observer_channel.get_queue(f"{queue_name}.dead", ensure=True)
         await adapter.publish(
             WorkMessage(
                 queue=queue_name,
@@ -58,15 +62,34 @@ async def test_real_queue_publishes_receives_retries_and_acknowledges() -> None:
         assert retried.message.payload == b"first delivery"
         assert retried.attempt == 2
         await retried.ack()
+
+        terminal_id = f"terminal-{suffix}"
+        await adapter.publish(
+            WorkMessage(queue=queue_name, message_id=terminal_id, payload=b"terminal delivery")
+        )
+        terminal = await adapter.receive(timeout=10)
+        assert terminal is not None
+        assert terminal.message.message_id == terminal_id
+        await terminal.reject()
+
+        dead_letter = await dead_queue.get(timeout=10, fail=False)
+        assert dead_letter is not None
+        assert dead_letter.message_id == terminal_id
+        assert dead_letter.body == b"terminal delivery"
+        await dead_letter.ack()
     finally:
         try:
-            await adapter.aclose()
+            if observer is not None:
+                await observer.close()
         finally:
-            cleanup_connection = await aio_pika.connect_robust(broker_url, timeout=10)
             try:
-                channel = await cleanup_connection.channel()
-                await channel.queue_delete(queue_name)
-                await channel.queue_delete(f"{queue_name}.dead")
-                await channel.exchange_delete(dead_exchange)
+                await adapter.aclose()
             finally:
-                await cleanup_connection.close()
+                cleanup_connection = await aio_pika.connect_robust(broker_url, timeout=10)
+                try:
+                    channel = await cleanup_connection.channel()
+                    await channel.queue_delete(queue_name)
+                    await channel.queue_delete(f"{queue_name}.dead")
+                    await channel.exchange_delete(dead_exchange)
+                finally:
+                    await cleanup_connection.close()

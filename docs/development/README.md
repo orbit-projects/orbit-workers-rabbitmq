@@ -14,7 +14,8 @@ python -m build
 ```
 
 Unit tests isolate broker boundaries and do not establish RabbitMQ behavior. The live test uses a
-real broker to check confirmed publication, delivery, retry, and acknowledgment:
+real broker to check confirmed publication, delivery, retry, acknowledgment, and terminal
+dead-letter routing:
 
 ```bash
 ORBIT_RABBITMQ_URL='amqp://user:password@localhost:5672/orbit-live-test' \

@@ -7,7 +7,8 @@ All notable changes to Orbit Workers RabbitMQ are recorded here.
 ### Added
 
 - Added an opt-in live RabbitMQ integration test for confirmed publication, delivery, retry, and
-  acknowledgment using a dedicated disposable virtual host.
+  acknowledgment, including terminal dead-letter routing, using a dedicated disposable virtual
+  host.
 
 ### Changed
 
