@@ -6,8 +6,9 @@ Contributions are welcome. Read the [package overview](README.md), [architecture
 
 Use the package-specific [development guide](docs/development/README.md). The following commands are the baseline local checks for this repository:
 
+Install Orbit Core and Orbit Workers from the package sources configured for development. Then run:
+
 ```bash
-python -m pip install -e ../orbit-core -e ../orbit-workers
 python -m pip install -e '.[dev]'
 pytest
 ruff check src tests

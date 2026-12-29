@@ -3,15 +3,11 @@
 `orbit-workers-rabbitmq` implements the `orbit-workers` publisher and consumer contracts with a
 durable RabbitMQ queue. Install it separately from the provider-neutral worker runner:
 
-```bash
-# Run from the Orbit workspace root after checking out these sibling repositories.
-python -m pip install -e ./orbit-workers -e ./orbit-workers-rabbitmq
-```
+Install this adapter and the provider-neutral worker contracts from the package sources
+configured for your application.
 
-For a Core-hosted application, install the optional lifecycle integration with
-`python -m pip install -e ./orbit-core -e ./orbit-workers -e './orbit-workers-rabbitmq[core]'`
-from the workspace root and import
-`RabbitMQWorkQueuePlugin` from `orbit_workers_rabbitmq.plugin`. Standalone workers do not need Core.
+For a Core-hosted application, add the `core` extra and import `RabbitMQWorkQueuePlugin` from
+`orbit_workers_rabbitmq.plugin`. Standalone workers do not need Core.
 
 It declares quorum work and dead-letter queues, publishes persistent messages with mandatory
 routing and publisher confirmations, and consumes with bounded prefetch and manual acknowledgments.

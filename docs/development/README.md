@@ -1,9 +1,9 @@
 # Development
 
-The package supports Python 3.11–3.14. Install the sibling contracts from a workspace checkout:
+The package supports Python 3.11–3.14. Install Orbit Core and Orbit Workers from the package
+sources configured for development, then run:
 
 ```bash
-python -m pip install -e ../orbit-core -e ../orbit-workers
 python -m pip install -e '.[dev]'
 pytest
 ruff check src tests
