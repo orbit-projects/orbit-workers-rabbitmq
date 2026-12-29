@@ -6,10 +6,9 @@ from typing import Any
 import aio_pika
 import pytest
 
+from orbit_workers import WorkMessage
 
-from orbit_workers import WorkMessage  # noqa: E402
-
-from orbit_workers_rabbitmq import (  # noqa: E402
+from orbit_workers_rabbitmq import (
     RabbitMQWorkQueue,
     RabbitMQWorkQueueConfig,
     RabbitMQWorkQueueError,
