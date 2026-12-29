@@ -4,6 +4,16 @@ All notable changes to Orbit Workers RabbitMQ are recorded here.
 
 ## [Unreleased]
 
+### Added
+
+- Added an opt-in live RabbitMQ integration test for confirmed publication, delivery, retry, and
+  acknowledgment using a dedicated disposable virtual host.
+
+### Changed
+
+- Unit tests now use the installed `aio-pika` message types and no longer replace the provider
+  module in `sys.modules`.
+
 ### Documentation
 
 - Remove sibling-checkout setup commands from public development guides.

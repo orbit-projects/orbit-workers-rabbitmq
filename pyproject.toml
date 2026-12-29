@@ -30,6 +30,7 @@ packages = ["src/orbit_workers_rabbitmq"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+markers = ["live: requires an isolated disposable RabbitMQ virtual host"]
 
 [tool.ruff]
 line-length = 100

@@ -13,14 +13,19 @@ pip-audit --skip-editable --progress-spinner off
 python -m build
 ```
 
-Use deterministic fake AMQP surfaces for unit tests. A separately opted-in integration job should
-exercise a disposable RabbitMQ service, including confirms, restart/redelivery, dead-letter routing,
-retry ambiguity, and concurrent shutdown. Never point destructive tests at a shared or production
-broker.
-Unit tests use deterministic fake AMQP surfaces. They do not establish broker delivery, restart,
-redelivery, dead-letter, or recovery behavior. The repository has a separately opted-in integration
-job for a disposable RabbitMQ service; use hosted workflow results for CI status and record the
-broker version and topology when reporting a live check.
+Unit tests isolate broker boundaries and do not establish RabbitMQ behavior. The live test uses a
+real broker to check confirmed publication, delivery, retry, and acknowledgment:
+
+```bash
+ORBIT_RABBITMQ_URL='amqp://user:password@localhost:5672/orbit-live-test' \
+  pytest -m live tests/integration/test_rabbitmq_live.py
+```
+
+Use a dedicated disposable virtual host. The test creates uniquely named durable queues and an
+exchange, then deletes those resources during cleanup. Do not point it at a shared or production
+broker. The initial quorum group size is one for a single-node development broker; this does not
+exercise replication or failover. Record the broker version and topology when reporting a live
+check. The standard CI workflow does not configure a broker and skips this test.
 
 ## Release readiness
 

@@ -1,27 +1,11 @@
 from __future__ import annotations
 
 import asyncio
-import sys
-import types
 from typing import Any
 
+import aio_pika
 import pytest
 
-
-class _Message:
-    def __init__(self, body: bytes, **kwargs: Any) -> None:
-        self.body = body
-        self.headers = kwargs.get("headers", {})
-        self.message_id = kwargs.get("message_id")
-        self.content_type = kwargs.get("content_type")
-        self.delivery_mode = kwargs.get("delivery_mode")
-
-
-_aio_pika = types.ModuleType("aio_pika")
-_aio_pika.Message = _Message  # type: ignore[attr-defined]
-_aio_pika.DeliveryMode = types.SimpleNamespace(PERSISTENT=2)  # type: ignore[attr-defined]
-_aio_pika.ExchangeType = types.SimpleNamespace(DIRECT="direct")  # type: ignore[attr-defined]
-sys.modules["aio_pika"] = _aio_pika
 
 from orbit_workers import WorkMessage  # noqa: E402
 
@@ -34,11 +18,11 @@ from orbit_workers_rabbitmq import (  # noqa: E402
 
 class _Exchange:
     def __init__(self) -> None:
-        self.published: list[tuple[_Message, str, bool]] = []
+        self.published: list[tuple[aio_pika.Message, str, bool]] = []
 
     async def publish(
         self,
-        message: _Message,
+        message: aio_pika.Message,
         *,
         routing_key: str,
         mandatory: bool = True,
@@ -115,7 +99,7 @@ async def _install_connection(monkeypatch: Any) -> _Connection:
         assert timeout == 5
         return connection
 
-    monkeypatch.setattr(_aio_pika, "connect_robust", connect, raising=False)
+    monkeypatch.setattr(aio_pika, "connect_robust", connect)
     return connection
 
 
@@ -128,7 +112,7 @@ async def test_publish_uses_persistent_message_and_waits_for_mandatory_confirm(
 
     publisher = connection.channels[0]
     message, route, mandatory = publisher.default_exchange.published[0]
-    assert message.delivery_mode == 2
+    assert message.delivery_mode == aio_pika.DeliveryMode.PERSISTENT
     assert route == "orbit.work"
     assert mandatory is True
     assert publisher.declarations[0][1] is True
