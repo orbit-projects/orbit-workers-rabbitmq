@@ -1,10 +1,8 @@
 # Orbit Workers RabbitMQ
 
 `orbit-workers-rabbitmq` implements the `orbit-workers` publisher and consumer contracts with a
-durable RabbitMQ queue. Install it separately from the provider-neutral worker runner:
-
-Install this adapter and the provider-neutral worker contracts from the package sources
-configured for your application.
+durable RabbitMQ queue. Install this adapter and the provider-neutral worker contracts from the
+package sources configured for your application:
 
 For a Core-hosted application, add the `core` extra and import `RabbitMQWorkQueuePlugin` from
 `orbit_workers_rabbitmq.plugin`. Standalone workers do not need Core.
@@ -13,7 +11,10 @@ It declares quorum work and dead-letter queues, publishes persistent messages wi
 routing and publisher confirmations, and consumes with bounded prefetch and manual acknowledgments.
 Failed work is republished with an incremented attempt count and confirmed before the previous
 delivery is acknowledged. Terminal rejects and malformed deliveries go to the declared dead-letter
-queue. The default initial quorum group size is three; configure it to fit the broker cluster.
+queue. Retry delay is implemented by waiting before republish; the worker slot remains occupied and
+the original broker delivery stays unacknowledged during that wait. Set the broker's consumer
+acknowledgment timeout above the longest configured retry delay. The default initial quorum group
+size is three; configure it to fit the broker cluster.
 Bounded queue byte limits reject new publications when full so webhook handlers can return a
 retryable failure. Delivery remains **at least once**: process crashes and ambiguous acknowledgments can cause
 duplicates, so handlers must be idempotent.

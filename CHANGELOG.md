@@ -17,6 +17,7 @@ All notable changes to Orbit Workers RabbitMQ are recorded here.
 
 ### Documentation
 
+- Document retry-delay effects on worker capacity and RabbitMQ acknowledgment timeout.
 - Remove sibling-checkout setup commands from public development guides.
 - Remove stale local test and build results from the development guide.
 
