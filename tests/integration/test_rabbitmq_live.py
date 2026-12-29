@@ -59,12 +59,14 @@ async def test_real_queue_publishes_receives_retries_and_acknowledges() -> None:
         assert retried.attempt == 2
         await retried.ack()
     finally:
-        await adapter.aclose()
-        cleanup_connection = await aio_pika.connect_robust(broker_url, timeout=10)
         try:
-            channel = await cleanup_connection.channel()
-            await channel.queue_delete(queue_name)
-            await channel.queue_delete(f"{queue_name}.dead")
-            await channel.exchange_delete(dead_exchange)
+            await adapter.aclose()
         finally:
-            await cleanup_connection.close()
+            cleanup_connection = await aio_pika.connect_robust(broker_url, timeout=10)
+            try:
+                channel = await cleanup_connection.channel()
+                await channel.queue_delete(queue_name)
+                await channel.queue_delete(f"{queue_name}.dead")
+                await channel.exchange_delete(dead_exchange)
+            finally:
+                await cleanup_connection.close()

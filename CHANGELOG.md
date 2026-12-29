@@ -19,8 +19,6 @@ All notable changes to Orbit Workers RabbitMQ are recorded here.
 - Remove sibling-checkout setup commands from public development guides.
 - Remove stale local test and build results from the development guide.
 
-- Remove stale local test and build results from the development guide.
-
 ### Added
 
 - Install the built wheel and source distribution into isolated targets and import the installed
