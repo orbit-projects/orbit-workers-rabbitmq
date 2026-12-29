@@ -7,7 +7,6 @@ import aio_pika
 import pytest
 
 from orbit_workers import WorkMessage
-
 from orbit_workers_rabbitmq import (
     RabbitMQWorkQueue,
     RabbitMQWorkQueueConfig,
